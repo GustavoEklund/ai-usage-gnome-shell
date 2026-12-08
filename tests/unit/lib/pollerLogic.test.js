@@ -2,6 +2,7 @@
 import {describe, expect, it} from 'vitest';
 
 import {
+    describeStatusChange,
     interpretHelperResult,
     isNewProblem,
     overallStatus,
@@ -137,5 +138,52 @@ describe('isNewProblem', () => {
 
     it('never fires on recovery', () => {
         expect(isNewProblem({code: StatusCode.TOKEN_EXPIRED}, {code: StatusCode.OK})).toBe(false);
+    });
+});
+
+describe('describeStatusChange', () => {
+    it('says nothing while the status stays the same', () => {
+        expect(describeStatusChange({code: StatusCode.OK}, {code: StatusCode.OK})).toBeNull();
+        expect(describeStatusChange(
+            {code: StatusCode.TOKEN_EXPIRED}, {code: StatusCode.TOKEN_EXPIRED})).toBeNull();
+    });
+
+    it('treats the very first status as coming from ok, so a healthy start is silent', () => {
+        expect(describeStatusChange(null, {code: StatusCode.OK})).toBeNull();
+    });
+
+    it('warns when a warning-level problem appears, with the reason', () => {
+        const change = describeStatusChange(
+            {code: StatusCode.OK},
+            {code: StatusCode.NETWORK_ERROR, params: {reason: 'timed out'}});
+
+        expect(change).toEqual({
+            level: 'warn',
+            message: 'status ok -> network_error: timed out',
+        });
+    });
+
+    it('errors when an error-level problem appears, even on the first status', () => {
+        expect(describeStatusChange(null, {code: StatusCode.NOT_SIGNED_IN, params: {}})).toEqual({
+            level: 'error',
+            message: 'status ok -> not_signed_in',
+        });
+    });
+
+    it('tolerates a status with no params at all', () => {
+        expect(describeStatusChange({code: StatusCode.OK}, {code: StatusCode.TOKEN_REJECTED}))
+            .toEqual({level: 'error', message: 'status ok -> token_rejected'});
+    });
+
+    it('records recovery at log level, which unlike info reaches the journal', () => {
+        expect(describeStatusChange(
+            {code: StatusCode.RATE_LIMITED, params: {}}, {code: StatusCode.OK, params: {}}))
+            .toEqual({level: 'log', message: 'status rate_limited -> ok'});
+    });
+
+    it('records one problem turning into a different one', () => {
+        expect(describeStatusChange(
+            {code: StatusCode.TOKEN_EXPIRED}, {code: StatusCode.NOT_SIGNED_IN}))
+            .toEqual({level: 'error', message: 'status token_expired -> not_signed_in'});
     });
 });

@@ -14,7 +14,7 @@ make install    # install from the working tree
 ```
 
 Then restart GNOME Shell — <kbd>Alt</kbd>+<kbd>F2</kbd>, `r`, <kbd>Enter</kbd> on
-X11; log out and back in on Wayland — and watch it with
+X11; log out and back in on Wayland, which is the only option on GNOME 50 — and watch it with
 `journalctl -f -o cat /usr/bin/gnome-shell`.
 
 You need GNOME Shell 45+, `gjs`, `gir1.2-soup-3.0`, `libglib2.0-bin`, Node 22+,

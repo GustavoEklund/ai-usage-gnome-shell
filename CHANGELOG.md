@@ -8,6 +8,21 @@ as interpreted in [CONTRIBUTING.md](CONTRIBUTING.md#versioning).
 
 ## [Unreleased]
 
+### Added
+
+- Support for GNOME Shell 49 and 50. On Ubuntu 26.04, which ships GNOME 50, the
+  extension stayed enabled but never appeared in the top bar: GNOME Shell marks an
+  extension that does not list its version as out of date and silently declines
+  to load it, with no message anywhere the user would look. Nothing else had to
+  change; it now loads on 46 through 50.
+
+- The extension now writes to the system journal when its status changes, for
+  example `[AI Usage] status ok -> network_error: timed out` and, later,
+  `status network_error -> ok`. Until now a problem showed in the menu and
+  nowhere else, so `journalctl` could not say why the icon had turned into a
+  warning or when it recovered. A problem is logged once, not on every refresh,
+  and nothing that looks like a credential is ever written.
+
 ## [0.1.1] - 2026-09-11
 
 ### Fixed

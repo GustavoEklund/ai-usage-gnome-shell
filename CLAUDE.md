@@ -23,7 +23,8 @@ release from the tag. See CONTRIBUTING.md for what counts as major, minor or
 patch here.
 
 Reload the shell after `make install`: X11 <kbd>Alt+F2</kbd> → `r`; Wayland needs a
-re-login. Watch it with `journalctl -f -o cat /usr/bin/gnome-shell`.
+re-login, and GNOME 50 has no X11 session at all. Watch it with
+`journalctl -f -o cat /usr/bin/gnome-shell`.
 
 ## Architecture
 
@@ -119,7 +120,16 @@ Never edit a released section. Corrections go in the next one.
   `Gio.Cancellable` and any `FileMonitor`, unload stylesheets, null the fields.
   This is the single most common reason extensions are rejected upstream.
 - Nothing in the constructor, nothing at module import time.
-- `console.log/warn/error` only — `log()` and `logError()` are lint errors.
+- Code inside the shell logs through `createLogger(this)` from `src/lib/logger.js`,
+  never through `console` directly (`log()` and `logError()` are lint errors). It
+  uses `getLogger()` where the shell has it (48+) and builds the same
+  `[AI Usage]` prefix where it does not (46, 47), so the journal reads the same on
+  both. It redacts every message, takes a single value per call, and offers only
+  debug, log, info, warn and error, the levels both paths have; `assert()`,
+  `trace()` and `group()` exist on 48+ only and would throw on 46. **GLib drops
+  `debug` and `info` unless `G_MESSAGES_DEBUG` is set** (measured on GJS 1.88), so
+  use `log` for anything that has to be visible by default. The helper has no
+  `Extension` and keeps `printerr`.
 - **`structuredClone` does not exist in GJS 1.80** (GNOME 46). Verified, not
   assumed. Spread or build objects explicitly.
 - **Progress bars must carry the `slider` style class**:
@@ -128,6 +138,21 @@ Never edit a released section. Corrections go in the next one.
   the class it inherits Ubuntu's accent automatically across all ten Yaru accent
   variants and both light and dark, plus the overdrive red for the danger zone via
   `overdrive-start`. Never hardcode a colour.
+- **A shell version missing from `shell-version` fails silently.** GNOME Shell
+  marks the extension `State: OUT OF DATE` and never loads it: still "enabled",
+  no icon, nothing in the journal. That is how GNOME 50 / Ubuntu 26.04 broke it.
+  When a new GNOME ships, read its page under
+  <https://gjs.guide/extensions/upgrading/> (49 and 50 list no change to anything
+  this extension uses), add the number, and check `gnome-extensions info <uuid>`.
+- The `vertical` property of `St` widgets is deprecated since GNOME 48 and may be
+  removed. Every vertical box here sets `orientation` when the shell has it and
+  falls back to `vertical` only on 46/47; keep it that way.
+- To test against another GNOME version without logging out, run a throwaway
+  headless shell on a private bus: `dbus-run-session -- gnome-shell --headless
+  --wayland --no-x11 --unsafe-mode --virtual-monitor 1280x720`, with `HOME`,
+  `XDG_DATA_HOME` and `XDG_CONFIG_HOME` pointed at a temp dir and
+  `GSETTINGS_BACKEND=keyfile`. Verified on GNOME 50.1. (GNOME 49 dropped the old
+  nested mode; the guide's replacement is `--devkit`, which needs `mutter-devkit`.)
 - No `session-modes` in `metadata.json`: the extension should disable itself on
   the lock screen, which stops polling for free.
 - **Read a Soup response's code as `message.statusCode`, never `get_status()`.**

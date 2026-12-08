@@ -18,8 +18,9 @@ import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/ex
 import {resolveConfigDirs} from './helper/args.js';
 import {Indicator} from './lib/indicator.js';
 import {toBcp47} from './lib/locale.js';
+import {createLogger} from './lib/logger.js';
 import {Poller} from './lib/poller.js';
-import {isNewProblem, overallStatus} from './lib/pollerLogic.js';
+import {describeStatusChange, isNewProblem, overallStatus} from './lib/pollerLogic.js';
 import {decorateSnapshot} from './lib/snapshot.js';
 import {describeStatus} from './lib/status.js';
 import {
@@ -34,6 +35,7 @@ const CLOCK_TICK_SECONDS = 20;
 
 export default class AiUsageExtension extends Extension {
     enable() {
+        this._log = createLogger(this);
         this._settings = this.getSettings();
         this._locale = toBcp47(GLib.get_language_names());
         this._snapshot = null;
@@ -108,6 +110,7 @@ export default class AiUsageExtension extends Extension {
         this._status = null;
         this._lastNotified = null;
         this._updateState = UpdateState.IDLE;
+        this._log = null;
     }
 
     _helperCommand() {
@@ -229,7 +232,13 @@ export default class AiUsageExtension extends Extension {
             this._poller.setCommand(this._helperCommand());
         }
 
+        const previous = this._status;
         this._status = overallStatus(this._snapshot, status);
+
+        const change = describeStatusChange(previous, this._status);
+        if (change)
+            this._log?.[change.level](change.message);
+
         this._maybeNotify();
         this._render();
     }

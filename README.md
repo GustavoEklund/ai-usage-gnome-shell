@@ -23,7 +23,8 @@ curl -fsSL https://raw.githubusercontent.com/GustavoEklund/ai-usage-gnome-shell/
 ```
 
 Then restart GNOME Shell: press <kbd>Alt</kbd>+<kbd>F2</kbd>, type `r`, press
-<kbd>Enter</kbd>. On Wayland, log out and back in instead.
+<kbd>Enter</kbd>. On Wayland, log out and back in instead. GNOME 50 has no X11
+session, so there it is always the log out.
 
 Piping a script into a shell is a trust decision, and you are right to hesitate.
 The two-step version reads the same:
@@ -37,7 +38,8 @@ bash install.sh
 Uninstall with `bash install.sh --uninstall`.
 
 **Requirements:** GNOME Shell 45 or newer, `gjs`, and Claude Code signed in.
-Verified on Ubuntu 24.04 (GNOME 46); 47 and 48 should work but are not yet tested.
+Verified on Ubuntu 24.04 (GNOME 46) and Ubuntu 26.04 (GNOME 50); 47, 48 and 49
+should work but are not yet tested.
 
 ## What it shows
 

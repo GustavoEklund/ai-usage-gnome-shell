@@ -113,6 +113,40 @@ export function overallStatus(snapshot, processStatus = null) {
     return worst;
 }
 
+// `log`, not `info`: GLib drops info and debug unless G_MESSAGES_DEBUG is set, so a
+// recovery written at info would never reach the journal it is meant for.
+const LEVEL_BY_SEVERITY = {
+    [Severity.OK]: 'log',
+    [Severity.WARNING]: 'warn',
+    [Severity.ERROR]: 'error',
+};
+
+/**
+ * What to write to the journal when the status moves, or null when it has not.
+ *
+ * Until this existed the extension logged nothing at all: a problem surfaced in
+ * the menu and nowhere else, so `journalctl` could not say why the icon turned
+ * to a warning. Like notifications, only a change of code is worth a line; the
+ * same problem re-reported every refresh would drown the journal. Unlike
+ * notifications it also records recovery, since "when did it start working again"
+ * is half of any bug report.
+ *
+ * @param {?object} previous
+ * @param {object} next
+ * @returns {?{level: string, message: string}}
+ */
+export function describeStatusChange(previous, next) {
+    const before = previous?.code ?? StatusCode.OK;
+    if (before === next.code)
+        return null;
+
+    const reason = next.params?.reason;
+    return {
+        level: LEVEL_BY_SEVERITY[severityOf(next.code)],
+        message: `status ${before} -> ${next.code}${reason ? `: ${reason}` : ''}`,
+    };
+}
+
 /**
  * Whether a newly observed status deserves a notification. Only transitions are
  * worth interrupting for: the same problem re-reported every refresh is noise.

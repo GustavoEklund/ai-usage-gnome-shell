@@ -5,7 +5,9 @@
   "shell-version": [
     "46",
     "47",
-    "48"
+    "48",
+    "49",
+    "50"
   ],
   "url": "https://github.com/GustavoEklund/ai-usage-gnome-shell",
   "settings-schema": "org.gnome.shell.extensions.ai-usage-gnome-shell",
