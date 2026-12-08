@@ -8,6 +8,8 @@ as interpreted in [CONTRIBUTING.md](CONTRIBUTING.md#versioning).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
 ### Added
 
 - Support for GNOME Shell 49 and 50. On Ubuntu 26.04, which ships GNOME 50, the
@@ -87,6 +89,7 @@ First release.
   GNOME's own `gnome-extensions install` rather than by hand.
 
 
-[Unreleased]: https://github.com/GustavoEklund/ai-usage-gnome-shell/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/GustavoEklund/ai-usage-gnome-shell/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/GustavoEklund/ai-usage-gnome-shell/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/GustavoEklund/ai-usage-gnome-shell/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/GustavoEklund/ai-usage-gnome-shell/releases/tag/v0.1.0
